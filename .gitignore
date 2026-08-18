@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+venv/
+env/
+.env
+database/*.db
+database/label_map.json
+static/faces/*
+!static/faces/.gitkeep
+static/uploads/*
+!static/uploads/.gitkeep

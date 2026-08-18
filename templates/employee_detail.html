@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ employee.name }} - Details{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    {% if employee.face_image %}
+                    <img src="{{ url_for('static', filename='faces/' + employee.face_image) }}" class="emp-avatar-lg" alt="{{ employee.name }}">
+                    {% else %}
+                    <div class="emp-avatar-placeholder-lg"><i class="fas fa-user fa-4x"></i></div>
+                    {% endif %}
+                    <h3 class="mt-3">{{ employee.name }}</h3>
+                    <p class="text-muted">{{ employee.designation or 'Employee' }}</p>
+                    <hr>
+                    <p class="text-start mb-2"><i class="fas fa-id-badge text-primary"></i> <strong>ID:</strong> {{ employee.emp_id }}</p>
+                    <p class="text-start mb-2"><i class="fas fa-envelope text-primary"></i> <strong>Email:</strong> {{ employee.email or 'N/A' }}</p>
+                    <p class="text-start mb-2"><i class="fas fa-phone text-primary"></i> <strong>Phone:</strong> {{ employee.phone or 'N/A' }}</p>
+                    <p class="text-start mb-2"><i class="fas fa-building text-primary"></i> <strong>Department:</strong> {{ employee.department or 'N/A' }}</p>
+                    <p class="text-start mb-0"><i class="fas fa-calendar text-primary"></i> <strong>Joined:</strong> {{ employee.created_at }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <div class="stat-card bg-success text-white">
+                        <h6>Total Days Present</h6>
+                        <h2>{{ total_days }}</h2>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="stat-card bg-info text-white">
+                        <h6>Total Working Hours</h6>
+                        <h2>{{ total_hours }} hrs</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-history"></i> Attendance History</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Login</th>
+                                    <th>Logout</th>
+                                    <th>Working Hrs</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for a in attendance %}
+                                <tr>
+                                    <td>{{ a.date }}</td>
+                                    <td>{{ a.login_time or '—' }}</td>
+                                    <td>{{ a.logout_time or '—' }}</td>
+                                    <td>{{ a.working_hours or 0 }} hrs</td>
+                                    <td><span class="badge bg-success">{{ a.status }}</span></td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="5" class="text-center text-muted">No attendance records yet</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mt-3">
+        <a href="{{ url_for('view_employees') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
+    </div>
+</div>
+{% endblock %}

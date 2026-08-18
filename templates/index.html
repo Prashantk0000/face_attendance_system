@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Face Attendance System - Home{% endblock %}
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center min-vh-90">
+            <div class="col-lg-6 text-white">
+                <h1 class="display-3 fw-bold mb-3">
+                    <i class="fas fa-user-check"></i> Face Recognition<br>Attendance System
+                </h1>
+                <p class="lead mb-4">Smart, contactless attendance tracking with live face detection.
+                Automatic login/logout time recording and complete employee management.</p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{{ url_for('attendance_page') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-camera"></i> Mark Attendance
+                    </a>
+                    <a href="{{ url_for('admin_login') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-user-shield"></i> Admin Panel
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="feature-icon-wrapper">
+                    <i class="fas fa-face-smile fa-10x text-white opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="feature-card">
+                <i class="fas fa-camera fa-3x text-primary mb-3"></i>
+                <h4>Live Face Detection</h4>
+                <p>Real-time webcam-based face scanning with instant recognition and matching.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card">
+                <i class="fas fa-clock fa-3x text-success mb-3"></i>
+                <h4>Auto Time Tracking</h4>
+                <p>Automatic login and logout time recording with working hours calculation.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card">
+                <i class="fas fa-user-shield fa-3x text-warning mb-3"></i>
+                <h4>Full Admin Control</h4>
+                <p>Complete authority to register, edit, delete employees and view all attendance data.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4"><i class="fas fa-tachometer-alt"></i> Dashboard Overview
+        <small class="text-muted fs-6">| Today: {{ today }}</small>
+    </h2>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="stat-card bg-primary text-white">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6>Total Employees</h6>
+                        <h2>{{ total_employees }}</h2>
+                    </div>
+                    <i class="fas fa-users fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card bg-success text-white">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6>Present Today</h6>
+                        <h2>{{ present_today }}</h2>
+                    </div>
+                    <i class="fas fa-user-check fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card bg-danger text-white">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6>Absent Today</h6>
+                        <h2>{{ absent_today }}</h2>
+                    </div>
+                    <i class="fas fa-user-times fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card bg-info text-white">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6>Total Records</h6>
+                        <h2>{{ total_attendance }}</h2>
+                    </div>
+                    <i class="fas fa-clipboard-list fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-users-viewfinder"></i> Employee Attendance Status - Today</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Photo</th>
+                                    <th>Emp ID</th>
+                                    <th>Name</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Login Time</th>
+                                    <th>Logout Time</th>
+                                    <th>Working Hours</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in emp_status %}
+                                <tr>
+                                    <td>
+                                        {% if item.emp.face_image %}
+                                        <img src="{{ url_for('static', filename='faces/' + item.emp.face_image) }}"
+                                             class="emp-thumb" alt="{{ item.emp.name }}">
+                                        {% else %}
+                                        <div class="emp-thumb-placeholder"><i class="fas fa-user"></i></div>
+                                        {% endif %}
+                                    </td>
+                                    <td><strong>{{ item.emp.emp_id }}</strong></td>
+                                    <td>{{ item.emp.name }}</td>
+                                    <td>{{ item.emp.department or '-' }}</td>
+                                    <td>
+                                        {% if item.today %}
+                                            <span class="badge bg-success"><i class="fas fa-check"></i> Present</span>
+                                        {% else %}
+                                            <span class="badge bg-danger"><i class="fas fa-times"></i> Absent</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.today.login_time if item.today else '—' }}</td>
+                                    <td>{{ item.today.logout_time if item.today and item.today.logout_time else '—' }}</td>
+                                    <td>
+                                        {% if item.today and item.today.working_hours %}
+                                            <span class="badge bg-info">{{ item.today.working_hours }} hrs</span>
+                                        {% else %}—{% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('employee_detail', emp_id=item.emp.emp_id) }}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% if not emp_status %}
+                                <tr><td colspan="9" class="text-center text-muted py-4">
+                                    No employees registered yet.
+                                    <a href="{{ url_for('register_employee') }}">Register the first employee</a>
+                                </td></tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

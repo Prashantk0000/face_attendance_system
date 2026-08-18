@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Mark Attendance{% endblock %}
+{% block content %}
+<div class="attendance-page">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h1 class="text-white"><i class="fas fa-camera"></i> Live Face Recognition Attendance</h1>
+            <p class="text-white-50">Look at the camera and click Login or Logout to mark your attendance</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card shadow-lg">
+                    <div class="card-body">
+                        <div class="video-wrapper">
+                            <video id="video" autoplay playsinline></video>
+                            <canvas id="overlay"></canvas>
+                        </div>
+                        <div class="mt-3 text-center">
+                            <button id="startBtn" class="btn btn-primary btn-lg">
+                                <i class="fas fa-video"></i> Start Camera
+                            </button>
+                            <button id="loginBtn" class="btn btn-success btn-lg" disabled>
+                                <i class="fas fa-sign-in-alt"></i> Login
+                            </button>
+                            <button id="logoutBtn" class="btn btn-warning btn-lg" disabled>
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </button>
+                        </div>
+                        <div id="status" class="mt-3 text-center"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card shadow-lg">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-user-check"></i> Recognition Result</h5>
+                    </div>
+                    <div class="card-body" id="resultPanel">
+                        <div class="text-center text-muted py-5">
+                            <i class="fas fa-user-circle fa-5x"></i>
+                            <p class="mt-3">Waiting for face scan...</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-light"><i class="fas fa-home"></i> Home</a>
+                    <a href="{{ url_for('admin_login') }}" class="btn btn-outline-light"><i class="fas fa-user-shield"></i> Admin</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const video = document.getElementById('video');
+const startBtn = document.getElementById('startBtn');
+const loginBtn = document.getElementById('loginBtn');
+const logoutBtn = document.getElementById('logoutBtn');
+const statusDiv = document.getElementById('status');
+const resultPanel = document.getElementById('resultPanel');
+let stream = null;
+
+startBtn.addEventListener('click', async () => {
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+        video.srcObject = stream;
+        loginBtn.disabled = false;
+        logoutBtn.disabled = false;
+        startBtn.disabled = true;
+        statusDiv.innerHTML = '<div class="alert alert-info">Camera ready. Position your face and click Login or Logout.</div>';
+    } catch (e) {
+        statusDiv.innerHTML = '<div class="alert alert-danger">Camera access denied: ' + e.message + '</div>';
+    }
+});
+
+function captureFrame() {
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    return canvas.toDataURL('image/jpeg', 0.85);
+}
+
+async function markAttendance(action) {
+    if (!stream) { alert('Please start the camera first'); return; }
+    statusDiv.innerHTML = '<div class="alert alert-info"><i class="fas fa-spinner fa-spin"></i> Scanning face...</div>';
+
+    const imageData = captureFrame();
+    try {
+        const res = await fetch('/api/mark_attendance', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ face_data: imageData, action: action })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            const emp = data.employee;
+            const photoUrl = emp.photo ? `/static/faces/${emp.photo}` : '';
+            let actionBadge = '';
+            if (data.action === 'login') actionBadge = '<span class="badge bg-success fs-6">LOGGED IN</span>';
+            else if (data.action === 'logout') actionBadge = '<span class="badge bg-warning fs-6">LOGGED OUT</span>';
+            else actionBadge = '<span class="badge bg-info fs-6">' + data.action.toUpperCase() + '</span>';
+
+            resultPanel.innerHTML = `
+                <div class="text-center">
+                    ${photoUrl ? `<img src="${photoUrl}" class="emp-avatar-lg mb-3">` : ''}
+                    <h3>${emp.name}</h3>
+                    <p class="text-muted"><strong>${emp.emp_id}</strong> | ${emp.department || ''}</p>
+                    ${actionBadge}
+                    <hr>
+                    <p class="mb-1"><i class="fas fa-clock text-primary"></i> Time: <strong>${data.time}</strong></p>
+                    ${data.working_hours ? `<p class="mb-1"><i class="fas fa-hourglass text-success"></i> Worked: <strong>${data.working_hours} hrs</strong></p>` : ''}
+                    <p class="text-muted small">Confidence: ${data.confidence}</p>
+                </div>`;
+            statusDiv.innerHTML = `<div class="alert alert-success"><i class="fas fa-check-circle"></i> ${data.message}</div>`;
+        } else {
+            resultPanel.innerHTML = `
+                <div class="text-center text-danger py-4">
+                    <i class="fas fa-times-circle fa-4x"></i>
+                    <h4 class="mt-3">Not Recognized</h4>
+                    <p>${data.message}</p>
+                </div>`;
+            statusDiv.innerHTML = `<div class="alert alert-danger"><i class="fas fa-exclamation-triangle"></i> ${data.message}</div>`;
+        }
+    } catch (e) {
+        statusDiv.innerHTML = '<div class="alert alert-danger">Error: ' + e.message + '</div>';
+    }
+}
+
+loginBtn.addEventListener('click', () => markAttendance('login'));
+logoutBtn.addEventListener('click', () => markAttendance('logout'));
+
+window.addEventListener('beforeunload', () => {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+});
+</script>
+{% endblock %}
